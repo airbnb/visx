@@ -1,13 +1,13 @@
 <p align="center">
-  <img src="./assets/visx-geometry.png" />
+  <img alt="" src="./assets/visx-geometry.png" />
 </p>
 
 <p align="center">
   <a title="npm version" href="https://www.npmjs.com/~visx">
-    <img src="https://img.shields.io/npm/v/@visx/demo.svg?style=flat-square" />
+    <img alt="visx demo version on npm" src="https://img.shields.io/npm/v/@visx/demo.svg?style=flat-square" />
   </a>
   <a title="@visx/shape npm downloads" href="https://www.npmjs.com/package/@visx/shape">
-    <img src="https://img.shields.io/npm/dm/@visx/shape.svg?style=flat-square" />
+    <img alt="Monthly npm downloads for @visx/shape" src="https://img.shields.io/npm/dm/@visx/shape.svg?style=flat-square" />
   </a>
 </p>
 
@@ -48,7 +48,7 @@ to generate your visualization with the benefits of react for updating the DOM.
 
 <p align="center">
   <a href="https://airbnb.io/visx/gallery">
-    <img src="./assets/visx-gallery.png" />
+    <img alt="Browse the visx visualization gallery" src="./assets/visx-gallery.png" />
   </a>
 </p>
 
@@ -62,7 +62,7 @@ First we'll install the relevant packages:
 npm install --save @visx/mock-data @visx/group @visx/shape @visx/scale
 ```
 
-<img src="./assets/simplebar.png" height="150" />
+<img alt="Bar chart comparing the percentage frequency of each letter" src="./assets/simplebar.png" height="150" />
 
 ```javascript
 import React from 'react';
