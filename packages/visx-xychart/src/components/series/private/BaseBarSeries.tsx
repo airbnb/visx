@@ -22,6 +22,8 @@ export type BaseBarSeriesProps<
    * Accepted values are [0, 1], 0 = no padding, 1 = no bar, defaults to 0.1.
    */
   barPadding?: number;
+  /** Minimum length in pixels for standalone bars, including zero values. Defaults to 0. */
+  minLength?: number;
   /** Given a Datum, returns its color. Falls back to theme color if unspecified or if a null-ish value is returned. */
   colorAccessor?: (d: Datum, index: number) => string | null | undefined;
 } & Pick<
@@ -37,6 +39,7 @@ const getFallbackBandwidth = (fullBarWidth: number, barPadding: number) =>
 function BaseBarSeries<XScale extends AxisScale, YScale extends AxisScale, Datum extends object>({
   BarsComponent,
   barPadding = 0.1,
+  minLength = 0,
   colorAccessor,
   data,
   dataKey,
@@ -76,14 +79,26 @@ function BaseBarSeries<XScale extends AxisScale, YScale extends AxisScale, Datum
   const bars = useMemo(() => {
     const xOffset = horizontal ? 0 : -barThickness / 2;
     const yOffset = horizontal ? -barThickness / 2 : 0;
+    const minimum = isValidNumber(minLength) ? minLength : 0;
+    const baseline = horizontal ? xZeroPosition : yZeroPosition;
+    let zeroDirection = 1;
+    if (minimum > 0) {
+      // Zero has no sign. Extend toward the range end, or inward if already there.
+      const range = (horizontal ? xScale : yScale).range();
+      const end = Number(range[range.length - 1]);
+      zeroDirection = (end === baseline ? Number(range[0]) : end) < baseline ? -1 : 1;
+    }
     return data
       .map((datum, index) => {
         const x = getScaledX(datum) + xOffset;
         if (!isValidNumber(x)) return null;
         const y = getScaledY(datum) + yOffset;
         if (!isValidNumber(y)) return null;
-        const barLength = horizontal ? x - xZeroPosition : y - yZeroPosition;
+        let barLength = (horizontal ? x : y) - baseline;
         if (!isValidNumber(barLength)) return null;
+        if (minimum > 0 && Math.abs(barLength) < minimum) {
+          barLength = (Math.sign(barLength) || zeroDirection) * minimum;
+        }
 
         return {
           key: `${index}`,
@@ -103,6 +118,9 @@ function BaseBarSeries<XScale extends AxisScale, YScale extends AxisScale, Datum
     getScaledX,
     getScaledY,
     horizontal,
+    minLength,
+    xScale,
+    yScale,
     xZeroPosition,
     yZeroPosition,
   ]);
