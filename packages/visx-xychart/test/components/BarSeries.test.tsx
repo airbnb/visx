@@ -2,6 +2,7 @@ import { vi } from 'vitest';
 import React, { useContext, useEffect } from 'react';
 import { render, waitFor } from '@testing-library/react';
 import '@testing-library/jest-dom';
+import { scaleLinear } from '@visx/scale';
 import { DataContext, AnimatedBarSeries, BarSeries, useEventEmitter } from '../../src';
 import getDataContext from '../mocks/getDataContext';
 import setupTooltipTest from '../mocks/setupTooltipTest';
@@ -28,6 +29,57 @@ describe('<BarSeries />', () => {
       </DataContext.Provider>,
     );
     expect(container.querySelectorAll('rect')).toHaveLength(2);
+  });
+
+  it.each([false, true])('applies minLength from the baseline (horizontal: %s)', (horizontal) => {
+    const values = {
+      data: [0, 0.5, -0.5, 4].map((value) => ({ value })),
+      xAccessor: (d: { value: number }) => d.value,
+      yAccessor: (d: { value: number }) => d.value,
+    };
+    const context = {
+      ...getDataContext({ key: 'bar', ...values }),
+      horizontal,
+      xScale: scaleLinear({ domain: [-5, 5], range: [0, 10] }),
+      yScale: scaleLinear({ domain: [-5, 5], range: [10, 0] }),
+    };
+    const chart = (minLength?: number) => (
+      <DataContext.Provider value={context}>
+        <svg>
+          <BarSeries dataKey="bar" {...values} minLength={minLength} />
+        </svg>
+      </DataContext.Provider>
+    );
+    const { container, rerender } = render(chart());
+    const lengths = () =>
+      Array.from(container.querySelectorAll('rect'), (rect) =>
+        Number(rect.getAttribute(horizontal ? 'width' : 'height')),
+      );
+    expect(lengths()).toEqual([0, 0.5, 0.5, 4]);
+    rerender(chart(2));
+    expect(lengths()).toEqual([2, 2, 2, 4]);
+    const positions = Array.from(container.querySelectorAll('rect'), (rect) =>
+      Number(rect.getAttribute(horizontal ? 'x' : 'y')),
+    );
+    expect(positions).toEqual(horizontal ? [5, 5, 3, 5] : [3, 3, 5, 1]);
+  });
+
+  it('extends zero bars into the chart when the baseline is at the range end', () => {
+    const values = { ...series, data: [{}], yAccessor: () => 0 };
+    const context = {
+      ...getDataContext({ key: 'bar', ...values }),
+      yScale: scaleLinear({ domain: [-10, 0], range: [100, 0] }),
+    };
+    const { container } = render(
+      <DataContext.Provider value={context}>
+        <svg>
+          <BarSeries dataKey="bar" {...values} minLength={2} />
+        </svg>
+      </DataContext.Provider>,
+    );
+    const rect = container.querySelector('rect');
+    expect(rect).toHaveAttribute('y', '0');
+    expect(rect).toHaveAttribute('height', '2');
   });
 
   it('should render rounded rects if radius is set', () => {

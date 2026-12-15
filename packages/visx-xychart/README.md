@@ -110,6 +110,10 @@ additional Series types in the future.
 All `Series` have animated and non-animated variants to give you more control over your bundle size,
 support missing (`null`) data, and can be rendered vertically or horizontally.
 
+For standalone `BarSeries` and `AnimatedBarSeries`, set `minLength={2}` to make zero and near-zero
+values visible. This sets a minimum height for vertical bars or width for horizontal bars in pixels.
+It defaults to zero and does not change the scale or the underlying data.
+
 </details>
 
 <details>
