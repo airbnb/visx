@@ -1,7 +1,6 @@
 import React, { useMemo, useCallback } from 'react';
 import { AreaClosed, Line, Bar } from '@visx/shape';
 import type { AppleStock } from '@visx/mock-data';
-import { appleStock } from '@visx/mock-data';
 import { curveMonotoneX } from '@visx/curve';
 import { GridRows, GridColumns } from '@visx/grid';
 import { scaleTime, scaleLinear } from '@visx/scale';
@@ -14,7 +13,6 @@ import { timeFormat } from '@visx/vendor/d3-time-format';
 
 type TooltipData = AppleStock;
 
-const stock = appleStock.slice(800);
 export const background = '#3b6978';
 export const background2 = '#204051';
 export const accentColor = '#edffea';
@@ -37,6 +35,7 @@ const bisectDate = bisector<AppleStock, Date>((d) => new Date(d.date)).left;
 export type AreaProps = {
   width: number;
   height: number;
+  data: AppleStock[];
   margin?: { top: number; right: number; bottom: number; left: number };
 };
 
@@ -44,6 +43,7 @@ export default withTooltip<AreaProps, TooltipData>(
   ({
     width,
     height,
+    data,
     margin = { top: 0, right: 0, bottom: 0, left: 0 },
     showTooltip,
     hideTooltip,
@@ -51,6 +51,7 @@ export default withTooltip<AreaProps, TooltipData>(
     tooltipTop = 0,
     tooltipLeft = 0,
   }: AreaProps & WithTooltipProvidedProps<TooltipData>) => {
+    const stock = useMemo(() => data.slice(800), [data]);
     if (width < 10) return null;
 
     // bounds
@@ -64,7 +65,7 @@ export default withTooltip<AreaProps, TooltipData>(
           range: [margin.left, innerWidth + margin.left],
           domain: extent(stock, getDate) as [Date, Date],
         }),
-      [innerWidth, margin.left],
+      [stock, innerWidth, margin.left],
     );
     const stockValueScale = useMemo(
       () =>
@@ -73,7 +74,7 @@ export default withTooltip<AreaProps, TooltipData>(
           domain: [0, (max(stock, getStockValue) || 0) + innerHeight / 3],
           nice: true,
         }),
-      [margin.top, innerHeight],
+      [stock, margin.top, innerHeight],
     );
 
     // tooltip handler
@@ -94,7 +95,7 @@ export default withTooltip<AreaProps, TooltipData>(
           tooltipTop: stockValueScale(getStockValue(d)),
         });
       },
-      [showTooltip, stockValueScale, dateScale],
+      [stock, showTooltip, stockValueScale, dateScale],
     );
 
     return (
