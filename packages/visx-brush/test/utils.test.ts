@@ -24,6 +24,23 @@ describe('getDomainFromExtent()', () => {
     expect(result.end).toEqual(scale.invert(start + tolerentDelta));
   });
 
+  test.each([
+    [0, 30],
+    [30, 0],
+  ])('does not include values past the last band for range [%i, %i]', (start, end) => {
+    const domain = ['a', 'b', 'c'];
+    const scale = createScale({ type: 'band', domain, range: [start, end] });
+
+    // Brush expands the selection by two pixels at each end.
+    expect(getDomainFromExtent(scale, start, end, 2).values).toStrictEqual(domain);
+  });
+
+  test('returns no values for an empty band domain', () => {
+    const domain: string[] = [];
+    const scale = createScale({ type: 'band', domain, range: [0, 30] });
+    expect(getDomainFromExtent(scale, 0, 30, 2).values).toStrictEqual([]);
+  });
+
   test('it should return { values } for band scales', () => {
     const scale = createScale({
       type: 'band',
