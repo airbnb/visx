@@ -43,13 +43,9 @@ export function getDomainFromExtent(
       end: maxValue,
     };
   } else {
-    const values = [];
-    const scaleDomain = scale.domain();
-    for (let i = minValue; i <= maxValue; i += 1) {
-      values.push(scaleDomain[i]);
-    }
+    // The pixel tolerance can extend the brush beyond the last band.
     domain = {
-      values,
+      values: scale.domain().slice(minValue, maxValue + 1),
     };
   }
 
