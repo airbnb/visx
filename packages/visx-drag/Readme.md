@@ -7,6 +7,10 @@
 `@visx/drag` provides `react` components and hooks for making items within an interface (or chart)
 draggable.
 
+When wiring pointer handlers with `useDrag` or the `Drag` render prop, pass `dragCancel` to
+`onPointerCancel` alongside the start, move, and end handlers. Cancellation keeps the last drag
+position, clears the active drag state, and invokes `onDragCancel` instead of `onDragEnd`.
+
 ## Installation
 
 ```
