@@ -12,6 +12,7 @@ export type BrushCornerProps = {
   brush: BrushState;
   updateBrush: (update: UpdateBrush) => void;
   onBrushEnd?: (brush: BrushState) => void;
+  onBrushCancel?: () => void;
   type: ResizeTriggerAreas;
   style?: CSSProperties;
   corner: { x: number; y: number; width: number; height: number };
@@ -139,7 +140,15 @@ export default class BrushCorner extends Component<BrushCornerProps, BrushCorner
   };
 
   render() {
-    const { type, brush, stageWidth, stageHeight, style: styleProp, corner } = this.props;
+    const {
+      type,
+      brush,
+      stageWidth,
+      stageHeight,
+      style: styleProp,
+      corner,
+      onBrushCancel,
+    } = this.props;
     const cursor =
       styleProp?.cursor ||
       (type === 'topLeft' || type === 'bottomRight' ? 'nwse-resize' : 'nesw-resize');
@@ -151,10 +160,11 @@ export default class BrushCorner extends Component<BrushCornerProps, BrushCorner
         height={stageHeight}
         onDragMove={this.cornerDragMove}
         onDragEnd={this.cornerDragEnd}
+        onDragCancel={onBrushCancel}
         resetOnStart
       >
-        {({ dragMove, dragEnd, dragStart, isDragging }) => (
-          <g>
+        {({ dragMove, dragEnd, dragStart, dragCancel, isDragging }) => (
+          <g onPointerCancel={dragCancel}>
             {isDragging && (
               <rect
                 fill="transparent"

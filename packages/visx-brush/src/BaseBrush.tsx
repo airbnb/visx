@@ -441,6 +441,21 @@ export default class BaseBrush extends Component<BaseBrushProps, BaseBrushState>
     }
   };
 
+  handleDragCancel = () => {
+    this.updateBrush((prevBrush) => {
+      const { x0, x1, y0, y1 } = prevBrush.extent;
+      return {
+        ...prevBrush,
+        start: { x: Math.max(0, x0), y: Math.max(0, y0) },
+        end: { x: Math.max(0, x1), y: Math.max(0, y1) },
+        isBrushing: false,
+        brushingType: undefined,
+        brushPageOffset: undefined,
+        activeHandle: null,
+      };
+    });
+  };
+
   getBrushWidth = () => {
     const { extent } = this.state;
     const { x0, x1 } = extent;
@@ -617,9 +632,10 @@ export default class BaseBrush extends Component<BaseBrushProps, BaseBrushState>
             onDragStart={this.handleDragStart}
             onDragMove={this.handleDragMove}
             onDragEnd={this.handleDragEnd}
+            onDragCancel={this.handleDragCancel}
             isDragging={useWindowMoveEvents ? brushingType === 'select' : undefined}
           >
-            {({ dragStart, isDragging, dragMove, dragEnd }) => (
+            {({ dragStart, isDragging, dragMove, dragEnd, dragCancel }) => (
               <BrushOverlay
                 width={stageWidth}
                 height={stageHeight}
@@ -644,6 +660,7 @@ export default class BaseBrush extends Component<BaseBrushProps, BaseBrushState>
                   if (onMouseUp) onMouseUp(event);
                   dragEnd(event);
                 }}
+                onPointerCancel={dragCancel}
                 style={{ cursor: 'crosshair' }}
               />
             )}
@@ -661,6 +678,7 @@ export default class BaseBrush extends Component<BaseBrushProps, BaseBrushState>
             brush={this.state}
             disableDraggingSelection={disableDraggingSelection}
             onBrushEnd={onBrushEnd}
+            onBrushCancel={this.handleDragCancel}
             onBrushStart={this.handleBrushStart}
             onMouseLeave={onMouseLeave}
             onMouseMove={onMouseMove}
@@ -692,6 +710,7 @@ export default class BaseBrush extends Component<BaseBrushProps, BaseBrushState>
                     brush={this.state}
                     onBrushStart={this.handleBrushStart}
                     onBrushEnd={onBrushEnd}
+                    onBrushCancel={this.handleDragCancel}
                     isControlled={useWindowMoveEvents}
                     isDragInProgress={useWindowMoveEvents ? brushingType === handleKey : undefined}
                     onBrushHandleChange={this.handleBrushingTypeChange}
@@ -719,6 +738,7 @@ export default class BaseBrush extends Component<BaseBrushProps, BaseBrushState>
                     stageHeight={stageHeight}
                     corner={corner}
                     onBrushEnd={onBrushEnd}
+                    onBrushCancel={this.handleDragCancel}
                   />
                 )
               );
