@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState } from 'react';
-import type { FC } from 'react';
+import { forwardRef, useEffect, useMemo, useState } from 'react';
+import type { ForwardRefExoticComponent, RefAttributes } from 'react';
 import type { RectReadOnly, Options as BaseUseMeasureOptions } from 'react-use-measure';
 import useMeasure from 'react-use-measure';
 
@@ -20,7 +20,7 @@ export type UseTooltipInPortal = {
   /** Function to force a refresh of the container bounds. */
   forceRefreshBounds: () => void;
   /** Component to render the tooltip in a portal. */
-  TooltipInPortal: FC<TooltipInPortalProps>;
+  TooltipInPortal: ForwardRefExoticComponent<TooltipInPortalProps & RefAttributes<HTMLDivElement>>;
 };
 
 export type UseTooltipPortalOptions = Pick<PortalProps, 'zIndex'> & {
@@ -52,28 +52,36 @@ export default function useTooltipInPortal({
 
   const TooltipInPortal = useMemo(
     () =>
-      function ({
-        left: containerLeft = 0,
-        top: containerTop = 0,
-        detectBounds: detectBoundsProp, // allow override at component-level
-        zIndex: zIndexProp, // allow override at the component-level
-        ...tooltipProps
-      }: TooltipInPortalProps) {
+      forwardRef<HTMLDivElement, TooltipInPortalProps>(function TooltipInPortal(
+        {
+          left: containerLeft = 0,
+          top: containerTop = 0,
+          detectBounds: detectBoundsProp, // allow override at component-level
+          zIndex: zIndexProp, // allow override at the component-level
+          ...tooltipProps
+        },
+        ref,
+      ) {
         const detectBounds = detectBoundsProp == null ? detectBoundsOption : detectBoundsProp;
         const zIndex = zIndexProp == null ? zIndexOption : zIndexProp;
-        const TooltipComponent = detectBounds ? TooltipWithBounds : Tooltip;
         // convert container coordinates to page coordinates
         const scrollX = isSsr ? 0 : window.scrollX;
         const scrollY = isSsr ? 0 : window.scrollY;
         const portalLeft = containerLeft + (containerBounds.left || 0) + scrollX;
         const portalTop = containerTop + (containerBounds.top || 0) + scrollY;
 
+        const props = { left: portalLeft, top: portalTop, ...tooltipProps };
+
         return (
           <Portal zIndex={zIndex}>
-            <TooltipComponent left={portalLeft} top={portalTop} {...tooltipProps} />
+            {detectBounds ? (
+              <TooltipWithBounds {...props} tooltipRef={ref} />
+            ) : (
+              <Tooltip {...props} ref={ref} />
+            )}
           </Portal>
         );
-      },
+      }),
     [detectBoundsOption, zIndexOption, containerBounds.left, containerBounds.top, isSsr],
   );
 

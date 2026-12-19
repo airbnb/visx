@@ -1,3 +1,4 @@
+import { useImperativeHandle } from 'react';
 import type { HTMLAttributes, Ref, CSSProperties } from 'react';
 import type { WithBoundingRectsProps } from '@visx/bounds';
 import { withBoundingRects } from '@visx/bounds';
@@ -8,7 +9,7 @@ import { TooltipPositionProvider } from '../context/TooltipPositionContext';
 
 export type TooltipWithBoundsProps = TooltipProps &
   HTMLAttributes<HTMLDivElement> &
-  WithBoundingRectsProps & { nodeRef?: Ref<HTMLDivElement> };
+  WithBoundingRectsProps & { nodeRef?: Ref<HTMLDivElement>; tooltipRef?: Ref<HTMLDivElement> };
 
 function TooltipWithBounds({
   children,
@@ -22,8 +23,12 @@ function TooltipWithBounds({
   top: initialTop = 0,
   unstyled = false,
   nodeRef,
+  tooltipRef,
   ...otherProps
 }: TooltipWithBoundsProps) {
+  // Keep the measurement ref owned by withBoundingRects and expose the same div to the caller.
+  useImperativeHandle(tooltipRef, () => nodeRef?.current as HTMLDivElement, [nodeRef]);
+
   let transform: CSSProperties['transform'];
   let placeTooltipLeft = false;
   let placeTooltipUp = false;
