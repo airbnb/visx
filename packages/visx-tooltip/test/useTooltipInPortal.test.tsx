@@ -27,6 +27,21 @@ describe('useTooltipInPortal()', () => {
     expect(useTooltipInPortal).toBeDefined();
   });
 
+  it.each([true, false])('forwards the tooltip div ref with detectBounds=%s', (detectBounds) => {
+    const ref = React.createRef<HTMLDivElement>();
+    function Example() {
+      const { TooltipInPortal } = useTooltipInPortal({ polyfill: ResizeObserver, detectBounds });
+      return <TooltipInPortal ref={ref}>Hello</TooltipInPortal>;
+    }
+
+    const { getByText, unmount } = render(<Example />);
+    expect(ref.current).toBe(getByText('Hello'));
+    if (detectBounds) expect(ref.current?.style.transform).toBe('translate(10px, 10px)');
+
+    unmount();
+    expect(ref.current).toBeNull();
+  });
+
   it('should pass zIndex prop from options to Portal', async () => {
     const { baseElement } = render(<TooltipWithZIndex zIndexOption={1} />);
 
