@@ -21,6 +21,7 @@ export type BrushHandleProps = {
   updateBrush: (update: UpdateBrush) => void;
   onBrushStart?: (brush: DragArgs) => void;
   onBrushEnd?: (brush: BrushState) => void;
+  onBrushCancel?: () => void;
   type: ResizeTriggerAreas;
   handle: HandleProps;
   isControlled?: boolean;
@@ -160,6 +161,7 @@ export default class BrushHandle extends Component<BrushHandleProps> {
       handle,
       isControlled,
       isDragInProgress,
+      onBrushCancel,
       renderBrushHandle,
     } = this.props;
     const { x, y, width, height } = handle;
@@ -171,11 +173,12 @@ export default class BrushHandle extends Component<BrushHandleProps> {
         onDragStart={this.handleDragStart}
         onDragMove={this.handleDragMove}
         onDragEnd={this.handleDragEnd}
+        onDragCancel={onBrushCancel}
         resetOnStart
         isDragging={isControlled ? isDragInProgress : undefined}
       >
-        {({ dragStart, dragEnd, dragMove, isDragging }) => (
-          <g>
+        {({ dragStart, dragEnd, dragMove, dragCancel, isDragging }) => (
+          <g onPointerCancel={dragCancel}>
             {/** capture mouse events while dragging */}
             {isDragging && (
               <rect

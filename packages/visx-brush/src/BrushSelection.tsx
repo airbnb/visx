@@ -22,6 +22,7 @@ export type BrushSelectionProps = {
   onMoveSelectionChange?: (type?: BrushingType, options?: BrushPageOffset) => void;
   onBrushStart?: (brush: DragArgs) => void;
   onBrushEnd?: (brush: BrushState) => void;
+  onBrushCancel?: () => void;
   disableDraggingSelection: boolean;
   onMouseLeave: PointerHandler;
   onMouseMove: PointerHandler;
@@ -131,6 +132,7 @@ export default class BrushSelection extends Component<
       selectedBoxStyle,
       isControlled,
       isDragInProgress,
+      onBrushCancel,
     } = this.props;
 
     return (
@@ -141,10 +143,11 @@ export default class BrushSelection extends Component<
         onDragStart={this.selectionDragStart}
         onDragMove={this.selectionDragMove}
         onDragEnd={this.selectionDragEnd}
+        onDragCancel={onBrushCancel}
         isDragging={isControlled ? isDragInProgress : undefined}
       >
-        {({ isDragging, dragStart, dragEnd, dragMove }) => (
-          <g>
+        {({ isDragging, dragStart, dragEnd, dragMove, dragCancel }) => (
+          <g onPointerCancel={dragCancel}>
             {isDragging && (
               <rect
                 width={stageWidth}
