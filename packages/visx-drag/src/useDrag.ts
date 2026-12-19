@@ -16,6 +16,8 @@ export type HandlerArgs = DragState & {
 export type UseDragOptions = {
   /** Whether to reset drag state upon the start of a new drag. */
   resetOnStart?: boolean;
+  /** Optional callback invoked when the browser cancels an active drag. */
+  onDragCancel?: (args: HandlerArgs) => void;
   /** Optional callback invoked upon drag end. */
   onDragEnd?: (args: HandlerArgs) => void;
   /** Optional callback invoked upon drag movement. */
@@ -59,6 +61,8 @@ export type DragState = {
 };
 
 export type UseDrag = DragState & {
+  /** Callback to pass to onPointerCancel on the drag target. */
+  dragCancel: (event: PointerEvent) => void;
   /** Callback to be be invoked on drag end. */
   dragEnd: (event: MouseTouchOrPointerEvent) => void;
   /** Callback to be be invoked on drag move. */
@@ -71,6 +75,7 @@ export type UseDrag = DragState & {
 export default function useDrag({
   resetOnStart = false,
   snapToPointer = true,
+  onDragCancel,
   onDragEnd,
   onDragMove,
   onDragStart,
@@ -84,6 +89,7 @@ export default function useDrag({
 }: UseDragOptions | undefined = {}): UseDrag {
   // use ref to detect prop changes
   const positionPropsRef = useRef({ x, y, dx, dy });
+  const activePointerIdRef = useRef<number | undefined>(undefined);
 
   const [dragState, setDragStateWithCallback] = useStateWithCallback<DragState>({
     x,
@@ -128,6 +134,7 @@ export default function useDrag({
   const handleDragStart = useCallback(
     (event: MouseTouchOrPointerEvent) => {
       event.persist();
+      activePointerIdRef.current = 'pointerId' in event ? event.pointerId : undefined;
 
       setDragStateWithCallback(
         (currState) => {
@@ -206,6 +213,7 @@ export default function useDrag({
   const handleDragEnd = useCallback(
     (event: MouseTouchOrPointerEvent) => {
       event.persist();
+      activePointerIdRef.current = undefined;
 
       setDragStateWithCallback(
         (currState) => ({ ...currState, isDragging: false }),
@@ -218,8 +226,24 @@ export default function useDrag({
     [onDragEnd, setDragStateWithCallback],
   );
 
+  const handleDragCancel = useCallback(
+    (event: PointerEvent) => {
+      const pointerId = activePointerIdRef.current;
+      if (pointerId !== undefined && pointerId !== event.pointerId) return;
+
+      event.persist();
+      activePointerIdRef.current = undefined;
+      setDragStateWithCallback(
+        (currState) => (currState.isDragging ? { ...currState, isDragging: false } : currState),
+        onDragCancel && ((currState) => onDragCancel({ ...currState, event })),
+      );
+    },
+    [onDragCancel, setDragStateWithCallback],
+  );
+
   return {
     ...dragState,
+    dragCancel: handleDragCancel,
     dragEnd: handleDragEnd,
     dragMove: handleDragMove,
     dragStart: handleDragStart,

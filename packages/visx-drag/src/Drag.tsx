@@ -6,7 +6,7 @@ import useDrag from './useDrag';
 export type HandlerArgs = HandlerArgsType;
 
 export type DragProps = UseDragOptions & {
-  /** Children render function which is passed the state of dragging and callbacks for drag start/end/move. */
+  /** Children render function which is passed the drag state and event callbacks. */
   children: (args: UseDrag) => ReactNode;
   /** Width of the drag container. */
   width: number;
@@ -25,6 +25,7 @@ export default function Drag({
   dx,
   dy,
   height,
+  onDragCancel,
   onDragEnd,
   onDragMove,
   onDragStart,
@@ -39,6 +40,7 @@ export default function Drag({
   const drag = useDrag({
     resetOnStart,
     snapToPointer,
+    onDragCancel,
     onDragEnd,
     onDragMove,
     onDragStart,
@@ -60,6 +62,7 @@ export default function Drag({
           onPointerDown={drag.dragStart}
           onPointerMove={drag.dragMove}
           onPointerUp={drag.dragEnd}
+          onPointerCancel={drag.dragCancel}
           fill="transparent"
         />
       )}
