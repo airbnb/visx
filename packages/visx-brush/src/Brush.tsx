@@ -128,11 +128,12 @@ class Brush extends Component<BrushProps> {
     const yDomain = getDomainFromExtent(yScale, y0 || 0, y1 || 0, SAFE_PIXEL);
 
     const domain: Bounds = {
-      x0: xDomain.start || 0,
-      x1: xDomain.end || 0,
+      // scales without invert() (e.g. band) have no domain start/end, so report the pixel extent
+      x0: xDomain.start ?? (x0 || 0),
+      x1: xDomain.end ?? (x1 || 0),
       xValues: xDomain.values,
-      y0: yDomain.start || 0,
-      y1: yDomain.end || 0,
+      y0: yDomain.start ?? (y0 || 0),
+      y1: yDomain.end ?? (y1 || 0),
       yValues: yDomain.values,
     };
 
