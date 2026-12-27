@@ -1,5 +1,4 @@
-import { vi } from 'vitest';
-import React from 'react';
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { render } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import { scaleLinear } from '@visx/scale';
@@ -24,6 +23,17 @@ describe('<Legend />', () => {
 
   test('it should be defined', () => {
     expect(Legend).toBeDefined();
+  });
+
+  test('the rectangle fills the requested legend shape size', () => {
+    const { container } = render(
+      <Legend {...defaultProps} shape="rect" shapeWidth="50%" shapeHeight="1.5em" />,
+    );
+    const svg = container.querySelector('.visx-legend-shape svg');
+    expect(svg).toHaveAttribute('width', '50%');
+    expect(svg).toHaveAttribute('height', '1.5em');
+    expect(svg?.querySelector('rect')).toHaveAttribute('width', '100%');
+    expect(svg?.querySelector('rect')).toHaveAttribute('height', '100%');
   });
 
   test('it should default style to display: flex, flex-direction: column', () => {

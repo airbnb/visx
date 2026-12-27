@@ -12,11 +12,9 @@ export type ShapeRectProps = {
 };
 
 export default function ShapeRect({ fill, width, height, style }: ShapeRectProps) {
-  const cleanWidth = typeof width === 'string' || typeof width === 'undefined' ? 15 : width;
-  const cleanHeight = typeof height === 'string' || typeof height === 'undefined' ? 15 : height;
   return (
-    <svg width={cleanWidth} height={cleanHeight}>
-      <rect width={cleanWidth} height={cleanHeight} fill={fill} style={style} />
+    <svg width={width} height={height}>
+      <rect width="100%" height="100%" fill={fill} style={style} />
     </svg>
   );
 }
