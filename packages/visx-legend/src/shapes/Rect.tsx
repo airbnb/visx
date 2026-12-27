@@ -13,13 +13,8 @@ export type ShapeRectProps = {
 
 export default function ShapeRect({ fill, width, height, style }: ShapeRectProps) {
   return (
-    <div
-      style={{
-        width,
-        height,
-        background: fill,
-        ...style,
-      }}
-    />
+    <svg width={width} height={height}>
+      <rect width="100%" height="100%" fill={fill} style={style} />
+    </svg>
   );
 }
