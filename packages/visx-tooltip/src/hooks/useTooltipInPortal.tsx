@@ -7,7 +7,7 @@ import type { PortalProps } from '../Portal';
 import Portal from '../Portal';
 import type { TooltipProps } from '../tooltips/Tooltip';
 import Tooltip from '../tooltips/Tooltip';
-import TooltipWithBounds from '../tooltips/TooltipWithBounds';
+import { TooltipWithViewportBounds } from '../tooltips/TooltipWithBounds';
 
 export type TooltipInPortalProps = TooltipProps &
   Pick<UseTooltipPortalOptions, 'detectBounds' | 'zIndex'>;
@@ -24,7 +24,7 @@ export type UseTooltipInPortal = {
 };
 
 export type UseTooltipPortalOptions = Pick<PortalProps, 'zIndex'> & {
-  /** whether TooltipWithBounds should be used to auto-detect (page) boundaries and reposition itself. */
+  /** Whether to flip the tooltip at the edges of the visible viewport. */
   detectBounds?: boolean;
   /** Debounce resize or scroll events in milliseconds (needed for positioning) */
   debounce?: number | { scroll: number; resize: number };
@@ -61,7 +61,7 @@ export default function useTooltipInPortal({
       }: TooltipInPortalProps) {
         const detectBounds = detectBoundsProp == null ? detectBoundsOption : detectBoundsProp;
         const zIndex = zIndexProp == null ? zIndexOption : zIndexProp;
-        const TooltipComponent = detectBounds ? TooltipWithBounds : Tooltip;
+        const TooltipComponent = detectBounds ? TooltipWithViewportBounds : Tooltip;
         // convert container coordinates to page coordinates
         const scrollX = isSsr ? 0 : window.scrollX;
         const scrollY = isSsr ? 0 : window.scrollY;

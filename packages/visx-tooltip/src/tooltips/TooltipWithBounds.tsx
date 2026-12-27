@@ -10,6 +10,14 @@ export type TooltipWithBoundsProps = TooltipProps &
   HTMLAttributes<HTMLDivElement> &
   WithBoundingRectsProps & { nodeRef?: Ref<HTMLDivElement> };
 
+// Prefer the positive direction when it fits. If neither side fits, use
+// the one with more visible space.
+function shouldFlipInViewport(anchor: number, offset: number, size: number, extent: number) {
+  const after = extent - anchor - offset;
+  const before = anchor - offset;
+  return size > after && before > after;
+}
+
 function TooltipWithBounds({
   children,
   getRects,
@@ -21,9 +29,10 @@ function TooltipWithBounds({
   style = defaultStyles,
   top: initialTop = 0,
   unstyled = false,
+  useViewportBounds = false,
   nodeRef,
   ...otherProps
-}: TooltipWithBoundsProps) {
+}: TooltipWithBoundsProps & { useViewportBounds?: boolean }) {
   let transform: CSSProperties['transform'];
   let placeTooltipLeft = false;
   let placeTooltipUp = false;
@@ -32,7 +41,16 @@ function TooltipWithBounds({
     let left = initialLeft;
     let top = initialTop;
 
-    if (parentBounds.width) {
+    // Portal anchors are page coordinates. Only the collision checks need
+    // viewport coordinates, even when the portal wrapper has a nonzero width.
+    if (useViewportBounds) {
+      placeTooltipLeft = shouldFlipInViewport(
+        left - window.scrollX,
+        offsetLeft,
+        ownBounds.width,
+        window.innerWidth,
+      );
+    } else if (parentBounds.width) {
       const rightPlacementClippedPx = left + offsetLeft + ownBounds.width - parentBounds.width;
       const leftPlacementClippedPx = ownBounds.width - left - offsetLeft;
       placeTooltipLeft =
@@ -44,7 +62,14 @@ function TooltipWithBounds({
         rightPlacementClippedPx > 0 && rightPlacementClippedPx > leftPlacementClippedPx;
     }
 
-    if (parentBounds.height) {
+    if (useViewportBounds) {
+      placeTooltipUp = shouldFlipInViewport(
+        top - window.scrollY,
+        offsetTop,
+        ownBounds.height,
+        window.innerHeight,
+      );
+    } else if (parentBounds.height) {
       const bottomPlacementClippedPx = top + offsetTop + ownBounds.height - parentBounds.height;
       const topPlacementClippedPx = ownBounds.height - top - offsetTop;
       placeTooltipUp =
@@ -82,4 +107,8 @@ function TooltipWithBounds({
   );
 }
 
-export default withBoundingRects(TooltipWithBounds);
+export const TooltipWithViewportBounds = withBoundingRects((props: TooltipWithBoundsProps) => (
+  <TooltipWithBounds {...props} useViewportBounds />
+));
+
+export default withBoundingRects<TooltipWithBoundsProps>(TooltipWithBounds);
