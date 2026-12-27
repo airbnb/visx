@@ -254,7 +254,7 @@ circumstances (see below for more on `Portal`s).
 ```ts
 
 type Options = {
-  /** whether TooltipWithBounds should be used to auto-detect (page) boundaries and reposition itself. */
+  /** Whether to flip the tooltip at the edges of the visible viewport. */
   detectBounds?: boolean;
   /** Debounce resize or scroll events in milliseconds (needed for positioning) **/
   debounce?: number | { scroll: number; resize: number }
