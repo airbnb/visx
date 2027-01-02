@@ -17,6 +17,7 @@ import getScaleBaseline from '../../../utils/getScaleBaseline';
 import isValidNumber from '../../../typeguards/isValidNumber';
 import { BARGROUP_EVENT_SOURCE, XYCHART_EVENT_SOURCE } from '../../../constants';
 import useSeriesEvents from '../../../hooks/useSeriesEvents';
+import useBarSpacing from '../../../hooks/useBarSpacing';
 import findNearestGroupDatum from '../../../utils/findNearestGroupDatum';
 import getChildrenAndGrandchildrenWithProps from '../../../utils/getChildrenAndGrandchildrenWithProps';
 
@@ -87,14 +88,18 @@ export default function BaseBarGroup<
   }, [registerData, unregisterData, barSeriesChildren, dataKeys]);
 
   // create group scale
+  const spacing = useBarSpacing(dataKeys);
   const groupScale = useMemo(
     () =>
       scaleBand<string>({
         domain: sortBars ? [...dataKeys].sort(sortBars) : dataKeys,
-        range: [0, getScaleBandwidth(horizontal ? yScale : xScale)],
+        range:
+          spacing == null
+            ? [0, getScaleBandwidth(horizontal ? yScale : xScale)]
+            : [-spacing / 2, spacing / 2],
         padding,
       }),
-    [sortBars, dataKeys, xScale, yScale, horizontal, padding],
+    [sortBars, dataKeys, xScale, yScale, horizontal, padding, spacing],
   );
 
   const findNearestDatum = useCallback(

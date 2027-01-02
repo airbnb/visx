@@ -2,7 +2,13 @@ import { vi } from 'vitest';
 import React, { useContext, useEffect } from 'react';
 import { render, waitFor } from '@testing-library/react';
 import '@testing-library/jest-dom';
-import { DataContext, AnimatedBarSeries, BarSeries, useEventEmitter } from '../../src';
+import {
+  DataContext,
+  DataProvider,
+  AnimatedBarSeries,
+  BarSeries,
+  useEventEmitter,
+} from '../../src';
 import getDataContext from '../mocks/getDataContext';
 import setupTooltipTest from '../mocks/setupTooltipTest';
 import { XYCHART_EVENT_SOURCE } from '../../src/constants';
@@ -28,6 +34,39 @@ describe('<BarSeries />', () => {
       </DataContext.Provider>,
     );
     expect(container.querySelectorAll('rect')).toHaveLength(2);
+  });
+
+  it('fits bars between the closest visible dates on a wider time domain', () => {
+    const date = (seconds: number) => new Date(seconds * 1000);
+    const data = [
+      { x: date(2), y: 1 },
+      { x: date(8), y: 1 },
+      { x: date(2.5), y: NaN },
+      { x: date(2.6), y: ' ' },
+      { x: date(3), y: 1 },
+    ];
+    const { container } = render(
+      <DataProvider
+        initialDimensions={{ width: 100, height: 100 }}
+        xScale={{ type: 'time', domain: [date(0), date(10)] }}
+        yScale={{ type: 'linear' }}
+      >
+        <svg>
+          <BarSeries
+            dataKey="bar"
+            data={data}
+            xAccessor={(d) => d.x}
+            yAccessor={(d) => d.y}
+            barPadding={0.2}
+          />
+        </svg>
+      </DataProvider>,
+    );
+    const rects = container.querySelectorAll('rect');
+    expect(rects).toHaveLength(4);
+    expect(Number(rects[0].getAttribute('width'))).toBeCloseTo(8);
+    expect(Number(rects[0].getAttribute('x'))).toBeCloseTo(16);
+    expect(Number(rects[3].getAttribute('x'))).toBeCloseTo(26);
   });
 
   it('should render rounded rects if radius is set', () => {

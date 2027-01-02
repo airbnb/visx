@@ -50,7 +50,7 @@ describe('<BarGroup />', () => {
     expect(BarSeries).toBeDefined();
   });
 
-  it('should render rects', () => {
+  it('should center groups of non-overlapping bars on a linear scale', () => {
     const { container } = render(
       <DataProvider {...providerProps}>
         <svg>
@@ -61,7 +61,36 @@ describe('<BarGroup />', () => {
         </svg>
       </DataProvider>,
     );
-    expect(container.querySelectorAll('rect')).toHaveLength(4);
+    const rects = container.querySelectorAll('rect');
+    expect(rects).toHaveLength(4);
+    const width = Number(rects[1].getAttribute('width'));
+    const left = Number(rects[1].getAttribute('x'));
+    const right = Number(rects[3].getAttribute('x'));
+    expect(width).toBeGreaterThan(0);
+    expect(left + width).toBeLessThan(right);
+    expect((left + right + width) / 2).toBeCloseTo(70);
+    expect(right + width).toBeLessThan(Number(rects[0].getAttribute('x')));
+  });
+
+  it('ignores blank measures in sparse groups and respects sortBars', () => {
+    const data = [
+      { x: 7.01, y: '' },
+      { x: 10, y: 5 },
+    ];
+    const { container } = render(
+      <DataProvider {...providerProps}>
+        <svg>
+          <BarGroup padding={0} sortBars={(a, b) => b.localeCompare(a)}>
+            <BarSeries dataKey="a" {...series1} />
+            <BarSeries dataKey="b" data={data} xAccessor={(d) => d.x} yAccessor={(d) => d.y} />
+          </BarGroup>
+        </svg>
+      </DataProvider>,
+    );
+    const rects = container.querySelectorAll('rect');
+    expect(Number(rects[0].getAttribute('width'))).toBeCloseTo(15);
+    expect(Number(rects[0].getAttribute('x'))).toBeCloseTo(100);
+    expect(Number(rects[3].getAttribute('x'))).toBeCloseTo(85);
   });
 
   it('should render BarRounded if radius is set', () => {

@@ -49,7 +49,7 @@ describe('<BarStack />', () => {
     expect(BarSeries).toBeDefined();
   });
 
-  it('should render rects', () => {
+  it('should center stacks without overlap on a linear scale', () => {
     const { container } = render(
       <DataProvider {...providerProps}>
         <svg>
@@ -62,6 +62,59 @@ describe('<BarStack />', () => {
     );
     const RectElements = container.querySelectorAll('rect');
     expect(RectElements).toHaveLength(4);
+    const width = Number(RectElements[1].getAttribute('width'));
+    const x = Number(RectElements[1].getAttribute('x'));
+    expect(width).toBeGreaterThan(0);
+    expect(x + width / 2).toBeCloseTo(70);
+    expect(x + width).toBeLessThan(Number(RectElements[0].getAttribute('x')));
+  });
+
+  it.each([
+    { name: 'vertical', Stack: BarStack, horizontal: false },
+    { name: 'horizontal', Stack: BarStack, horizontal: true },
+    { name: 'animated', Stack: AnimatedBarStack, horizontal: false },
+  ])('ignores missing measures but counts zeros in $name time stacks', ({ Stack, horizontal }) => {
+    const date = (seconds: number) => new Date(seconds * 1000);
+    const time = { type: 'time' as const, domain: [date(0), date(1000)] };
+    const linear = { type: 'linear' as const };
+    const dataA = [
+      { t: date(200), v: { valueOf: () => 10 } },
+      { t: date(201), v: null },
+      { t: date(202), v: '' },
+      { t: date(300), v: null },
+      { t: date(800), v: -5 },
+    ];
+    const dataB = [
+      { t: date(300), v: 0 },
+      { t: date(800), v: 5 },
+    ];
+    const { container } = render(
+      <DataProvider
+        initialDimensions={{ width: 100, height: 100 }}
+        xScale={horizontal ? linear : time}
+        yScale={horizontal ? time : linear}
+      >
+        <svg>
+          <Stack>
+            {Object.entries({ a: dataA, b: dataB }).map(([key, data]) => (
+              <BarSeries
+                key={key}
+                dataKey={key}
+                data={data}
+                xAccessor={(d) => (horizontal ? d.v : d.t)}
+                yAccessor={(d) => (horizontal ? d.t : d.v)}
+              />
+            ))}
+          </Stack>
+        </svg>
+      </DataProvider>,
+    );
+    const rects = container.querySelectorAll('rect');
+    // Only the first series has a value at 200 and only the second has one at 300.
+    expect(rects.length).toBeGreaterThanOrEqual(4);
+    rects.forEach((rect) =>
+      expect(Number(rect.getAttribute(horizontal ? 'height' : 'width'))).toBeCloseTo(9),
+    );
   });
 
   it('should render BarRounded if radius is set', () => {

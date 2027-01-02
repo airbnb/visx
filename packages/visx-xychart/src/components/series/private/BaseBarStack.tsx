@@ -20,6 +20,7 @@ import isValidNumber from '../../../typeguards/isValidNumber';
 import { getStackValue } from '../../../utils/combineBarStackData';
 import { BARSTACK_EVENT_SOURCE, XYCHART_EVENT_SOURCE } from '../../../constants';
 import useSeriesEvents from '../../../hooks/useSeriesEvents';
+import useBarSpacing, { DEFAULT_BAR_PADDING } from '../../../hooks/useBarSpacing';
 import findNearestStackDatum from '../../../utils/findNearestStackDatum';
 import useStackedData from '../../../hooks/useStackedData';
 
@@ -51,6 +52,10 @@ export type BaseBarStackProps<
     | 'onFocus'
     | 'enableEvents'
   >;
+
+// The registered value is the segment midpoint. Only the original value distinguishes null from 0.
+const getStackMeasure = (bar: BarStackDatum<PositionScale, PositionScale>, key: string) =>
+  bar?.data?.[key];
 
 function BaseBarStack<
   XScale extends PositionScale,
@@ -114,6 +119,7 @@ function BaseBarStack<
     allowedSources: [XYCHART_EVENT_SOURCE, ownEventSourceKey],
   });
 
+  const spacing = useBarSpacing(dataKeys, getStackMeasure);
   const registryEntries = dataKeys.map((key) => dataRegistry.get(key));
 
   // if scales and data are not available in the registry, bail
@@ -121,7 +127,10 @@ function BaseBarStack<
     return null;
   }
 
-  const barThickness = getBandwidth(horizontal ? yScale : xScale);
+  const barThickness = Math.min(
+    getBandwidth(horizontal ? yScale : xScale),
+    (spacing ?? Infinity) * (1 - DEFAULT_BAR_PADDING),
+  );
   const halfBarThickness = barThickness / 2;
 
   let getWidth: (bar: StackBar) => number | undefined;
