@@ -9,6 +9,7 @@ import getScaleBaseline from '../../../utils/getScaleBaseline';
 import isValidNumber from '../../../typeguards/isValidNumber';
 import { BARSERIES_EVENT_SOURCE, XYCHART_EVENT_SOURCE } from '../../../constants';
 import useSeriesEvents from '../../../hooks/useSeriesEvents';
+import useBarSpacing, { DEFAULT_BAR_PADDING } from '../../../hooks/useBarSpacing';
 
 export type BaseBarSeriesProps<
   XScale extends AxisScale,
@@ -19,6 +20,7 @@ export type BaseBarSeriesProps<
   BarsComponent: FC<BarsProps<XScale, YScale>>;
   /**
    * Specify bar padding when bar thickness does not come from a `band` scale.
+   * On continuous scales the closest distinct bar centers limit the available space.
    * Accepted values are [0, 1], 0 = no padding, 1 = no bar, defaults to 0.1.
    */
   barPadding?: number;
@@ -29,14 +31,14 @@ export type BaseBarSeriesProps<
     'radius' | 'radiusAll' | 'radiusTop' | 'radiusRight' | 'radiusBottom' | 'radiusLeft'
   >;
 
-// Fallback bandwidth estimate assumes no missing data values (divides chart space by # datum)
+// Apply padding after limiting the available space to the distance between bar centers.
 const getFallbackBandwidth = (fullBarWidth: number, barPadding: number) =>
   // clamp padding to [0, 1], bar thickness = (1-padding) * availableSpace
   fullBarWidth * (1 - Math.min(1, Math.max(0, barPadding)));
 
 function BaseBarSeries<XScale extends AxisScale, YScale extends AxisScale, Datum extends object>({
   BarsComponent,
-  barPadding = 0.1,
+  barPadding = DEFAULT_BAR_PADDING,
   colorAccessor,
   data,
   dataKey,
@@ -64,9 +66,10 @@ function BaseBarSeries<XScale extends AxisScale, YScale extends AxisScale, Datum
   const getScaledX = useMemo(() => getScaledValueFactory(xScale, xAccessor), [xScale, xAccessor]);
   const getScaledY = useMemo(() => getScaledValueFactory(yScale, yAccessor), [yScale, yAccessor]);
   const scaleBandwidth = getScaleBandwidth(horizontal ? yScale : xScale);
+  const spacing = useBarSpacing(dataKey);
+  const estimate = (horizontal ? innerHeight : innerWidth) / Math.max(1, data.length);
   const barThickness =
-    scaleBandwidth ||
-    getFallbackBandwidth((horizontal ? innerHeight : innerWidth) / data.length, barPadding);
+    scaleBandwidth || getFallbackBandwidth(Math.min(estimate, spacing ?? Infinity), barPadding);
 
   const xZeroPosition = useMemo(() => (xScale ? getScaleBaseline(xScale) : 0), [xScale]);
   const yZeroPosition = useMemo(() => (yScale ? getScaleBaseline(yScale) : 0), [yScale]);
